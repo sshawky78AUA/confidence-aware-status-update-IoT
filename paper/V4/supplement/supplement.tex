@@ -1,0 +1,160 @@
+%% Supplementary material for the INFOCOM 2027 Workshops (ASoI) paper 0043, conference V4. Double-blind: no author block.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\lab}{\ell}
+\newcommand{\ee}{\varepsilon}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\begin{document}
+\title{Supplementary Material for ``Speak When Sure, Ask When Unsure: Confidence-Aware Status Updates from On-Board UAV Classifiers''}
+\author{\IEEEauthorblockN{}}
+\maketitle
+
+Numbers without the prefix S refer to the paper. Section~\ref{s:budget} proves the energy guarantee stated in Section~VI, and Section~\ref{s:thr} gives the steps omitted in the proof of Proposition~2. Section~\ref{s:cls} shows the classifier outputs behind Assumption~1. Section~\ref{s:tests} lists the tests behind the results, and Sections~\ref{s:opt} to~\ref{s:rob} report further checks. The paper can be read without this document.
+
+\section{Energy Guarantee of CA-DPP}\label{s:budget}
+Let $E_{\min}=\min_{a\neq0,g}E_a(g)>0$, $E_{\max}=\max_{a,g}E_a(g)$, and $Z_{\max}=V(\Delta_{\max}+1)/E_{\min}+E_{\max}$. We show that on every sample path $Z(t)\le Z_{\max}$ for all $t$, and hence for every $T\ge1$
+\begin{equation}\label{e:bound}
+\frac1T\sum_{t=0}^{T-1}E_{a(t)}\big(g(t)\big)\ \le\ \bar E+\frac{Z_{\max}}{T}.
+\end{equation}
+
+The belief is truncated at $\Delta_{\max}$, so $S_t\le\Delta_{\max}+1$. In~(12) and~(13) the negative terms can be dropped and the factors $1-2w$ and $1-\ee_{\rm g}$ are at most $1$, so $G_a\le S_t$ for $a\in\{1,2\}$. With $q_a\le1$ this gives $Vq_aG_a\le V(\Delta_{\max}+1)$. Let $z^\star=V(\Delta_{\max}+1)/E_{\min}$. If $Z(t)>z^\star$, then for $a\in\{1,2\}$
+\[
+Vq_a(g)G_a-Z(t)E_a(g)<V(\Delta_{\max}+1)-z^\star E_{\min}=0,
+\]
+so CA-DPP stays silent and $Z(t+1)\le Z(t)$. If $Z(t)\le z^\star$, then $Z(t+1)\le z^\star+E_{\max}=Z_{\max}$. Since $Z(0)=0$, induction gives $Z(t)\le Z_{\max}$ for all $t$. The queue update gives $Z(t+1)\ge Z(t)+E_{a(t)}(g(t))-\bar E$; summing over $t<T$ and dividing by $T$ gives~\eqref{e:bound}. Taking expectations and $T\to\infty$ gives~(4). \hfill$\blacksquare$
+
+The excess over the budget is at most $Z_{\max}/T$ and grows with $V$. This is the overspending seen in Fig.~5(a) for large $V$ over a run of finite length.
+
+\section{Proof of Proposition~2 in Detail}\label{s:thr}
+Let $f_a=Vq_aG_a-\lambda E_a$ be the objective of~(14), so $f_0=0$. For $d(t)=1$, both gains have the form $AS_t-B(1-\mu_t)$ with $A,B\ge0$: $A=1-2w$ and $B=1-2r$ for $G_1$, and $A=(1-\ee_{\rm g})(1-2w)$ and $B=\ee_{\rm g}(1-2r)$ for $G_2$. The difference $q_1G_1-q_2G_2$ has the same form with
+\[
+A=(1-2w)\big(q_1-q_2(1-\ee_{\rm g})\big),\quad B=(1-2r)\big(q_1-q_2\ee_{\rm g}\big),
+\]
+both nonnegative because $q_2\le q_1$. By Lemma~3, $f_2-f_0$ and $f_1-f_2$ are nondecreasing in $\Lambda_t$.
+
+\emph{(a)} If $d(t)=1$, $\Lambda_t$ increases in $c$. In the order $0\prec2\prec1$, the differences between consecutive actions are nondecreasing in $c$, so by Topkis' theorem the smallest maximizer is nondecreasing in $c$. Breaking ties toward silence and then toward the raw upload, the action moves from $0$ to $2$ to $1$ as $c$ grows, which defines $c_{\rm r}\le c_{\lab}$.
+
+\emph{(b)} If $d(t)=0$, Proposition~1 gives $f_1=-\lambda E_1\le f_0$, so the label is never strictly better than silence. Now $\Lambda_t$ decreases in $c$, so $f_2-f_0$ is nonincreasing in $c$ and $\{c:f_2>f_0\}$ is an interval that starts at the lowest confidence.
+
+\emph{(c)} For fixed $\mu^-_t$ and $\Lambda_t$, $S^-_t$ enters $AS_t-B(1-\mu_t)$ only through a nonnegative coefficient. So $f_a-f_0$ is nondecreasing in $S^-_t$ for each $a$ that can be chosen, and a slot in which some action beats silence still has one when $S^-_t$ grows. Each $f_a-f_0$ with $a\neq0$ decreases in $\lambda$, so a silent slot stays silent when $\lambda$ grows. \hfill$\blacksquare$
+
+\section{Classifier Outputs}\label{s:cls}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_inference.pdf}
+\caption{Classifier outputs on the Sen1Floods11 test chips. (a) Reliability diagram of the on-board model, its noisiest variant and the ground model, with their expected calibration errors. (b) Error rate of the on-board and ground labels versus the on-board confidence $c$; dotted: $1-c$. (c) $120$ consecutive footprints of one test chip: flooded footprints shaded, on-board flood probability (line) and wrong labels (crosses).}
+\label{fig:inference}
+\end{figure*}
+Fig.~\ref{fig:inference} checks Assumption~1 on the test chips. After isotonic calibration, all three models are close to calibrated, as part~(i) requires. The measured error rate of the on-board label follows $1-c$. The ground model also errs less often as the on-board confidence grows, which is why the paper writes $\ee_{\rm g}(c)$. Part~(ii) does not hold: errors come in runs. Over the validation and test chips the base model is wrong in $8.2\%$ of the slots, but in $56\%$ of the slots that follow a wrong label. The tempered update~(10) is our correction for this, and Section~\ref{s:corr} measures its effect.
+
+\section{Tests on the Fold Means}\label{s:tests}
+\begin{table*}[t]
+\caption{Relative change of the average AoII obtained by CA-DPP (\%, negative favors CA-DPP), paired $t$-test $p$-value on the five fold means, and number of folds out of five in which CA-DPP has the lower mean. Top: base on-board model at each budget $\bar E$ in mJ/slot. Bottom: weaker on-board models at $\bar E=0.5$\,mJ/slot.}\label{t:tests}
+\centering\footnotesize\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}l ccc ccc ccc ccc ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{AoII threshold} & \multicolumn{3}{c}{Pre-identification} & \multicolumn{3}{c}{Age threshold} & \multicolumn{3}{c}{Confidence-blind} & \multicolumn{3}{c}{Label only}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(l){14-16}
+Setting & \% & $p$ & folds & \% & $p$ & folds & \% & $p$ & folds & \% & $p$ & folds & \% & $p$ & folds\\
+\midrule
+$0.25$ & $-22$ & $0.167$ & 4 & $-75$ & $<\!10^{-3}$ & 5 & $-75$ & $0.002$ & 5 & $-13$ & $0.148$ & 4 & $+7$ & $0.759$ & 1 \\
+$0.5$ & $-11$ & $0.452$ & 4 & $-67$ & $0.010$ & 5 & $-67$ & $0.006$ & 5 & $+4$ & $0.453$ & 3 & $+1$ & $0.441$ & 1 \\
+$1$ & $+14$ & $0.448$ & 3 & $-65$ & $0.004$ & 5 & $-65$ & $0.003$ & 5 & $+15$ & $0.299$ & 0 & $-2$ & $0.137$ & 4 \\
+$2$ & $+10$ & $0.535$ & 3 & $-52$ & $0.005$ & 5 & $-52$ & $0.001$ & 5 & $+10$ & $0.373$ & 2 & $-7$ & $0.092$ & 4 \\
+$5$ & $+2$ & $0.879$ & 4 & $-27$ & $0.024$ & 5 & $-26$ & $0.026$ & 5 & $+11$ & $0.426$ & 2 & $-13$ & $0.075$ & 5 \\
+$10$ & $-3$ & $0.826$ & 4 & $-12$ & $0.399$ & 4 & $-13$ & $0.383$ & 4 & $+6$ & $0.484$ & 4 & $-18$ & $0.047$ & 5 \\
+\midrule
+$89.4\%$ & $+1$ & $0.837$ & 2 & $-64$ & $0.002$ & 5 & $-63$ & $0.001$ & 5 & $+5$ & $0.434$ & 3 & $+1$ & $0.084$ & 1 \\
+$86.7\%$ & $-12$ & $0.193$ & 4 & $-66$ & $0.003$ & 5 & $-66$ & $0.001$ & 5 & $+5$ & $0.606$ & 3 & $+11$ & $0.210$ & 1 \\
+$83.9\%$ & $-27$ & $0.035$ & 5 & $-74$ & $0.002$ & 5 & $-73$ & $<\!10^{-3}$ & 5 & $-14$ & $0.174$ & 5 & $+2$ & $0.141$ & 0 \\
+$81.8\%$ & $-49$ & $0.014$ & 5 & $-77$ & $<\!10^{-3}$ & 5 & $-77$ & $<\!10^{-3}$ & 5 & $-28$ & $0.061$ & 5 & $+1$ & $0.176$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+Table~\ref{t:tests} gives the comparisons behind Figs.~3 and~4(a). It omits always offloading, whose AoII CA-DPP lowers by at least $87\%$ in every setting ($p<10^{-3}$). The four runs on a fold use the same chips, so each test has five independent units and four degrees of freedom. Its power is low, and a large $p$-value here does not show that two policies are equal. We did not correct for the number of comparisons.
+
+The gains over pre-identification and the age threshold hold in every fold up to $5$\,mJ/slot and with every on-board model. The gain over the AoII-threshold policy is significant for the two weakest models, in all five folds. At $0.25$\,mJ/slot it appears in four folds of five, but its size varies too much between folds to be significant. The advantage over the confidence-blind version with the weakest models also appears in all five folds and is not significant at the $5\%$ level.
+
+\section{Distance to the Optimal Policy}\label{s:opt}
+The optimal policy of (P) cannot be computed directly, but a lower bound on its AoII can. A controller that also observes $X(t)$ can imitate any policy of (P), so its optimal AoII under the same budget is a lower bound. Its problem is a constrained Markov decision process over $X(t)$, the AoII, the orbit position and the blockage state. We solve the Lagrangian relaxation by dynamic programming for a range of energy prices, with the AoII capped, which can only lower the bound, and obtain the bound at each energy level by weak duality.
+
+The comparison uses a synthetic model that satisfies Assumption~1. The state follows the chain fitted to the data, and in each slot the outputs of both classifiers are drawn jointly from data slots with the same state, so errors are independent over time. CA-DPP then uses $\nu=1$. Both policies are tuned per budget and run six times for $10^5$ slots.
+
+\begin{table}[t]
+\caption{Synthetic model with independent errors: average AoII (mean of six runs), and lower bound at the energy that each policy spends.}\label{t:opt}
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{CA-DPP} & \multicolumn{3}{c}{AoII threshold}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$\bar E$ (mJ) & AoII & bound & gap & AoII & bound & gap\\
+\midrule
+$0.25$ & $0.878$ & $0.701$ & $25\%$ & $1.208$ & $0.706$ & $71\%$\\
+$0.5$ & $0.624$ & $0.497$ & $25\%$ & $0.941$ & $0.686$ & $37\%$\\
+$1$ & $0.389$ & $0.320$ & $22\%$ & $0.464$ & $0.335$ & $38\%$\\
+$2$ & $0.348$ & $0.306$ & $14\%$ & $0.464$ & $0.335$ & $38\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{t:opt} shows CA-DPP within $14\%$ to $25\%$ of the bound. The bound assumes that the controller knows $X(t)$, which no policy of (P) can, so the gap to the optimal policy is at most this large. At $2$\,mJ/slot CA-DPP is $25\%$ below the threshold policy in this model, whereas on the real traces the two do not differ significantly. The next section looks at the main difference between the two settings, the correlation of the errors.
+
+\section{Correlated Errors}\label{s:corr}
+We extend the synthetic model with an error indicator that follows a two-state Markov chain with the measured error rate of $8.2\%$ and persistence $\varrho=\Prob\{\text{wrong at }t+1\mid\text{wrong at }t\}$. Given the state and the indicator, the confidence and the ground label are drawn from matching data slots, so the classifier stays calibrated. The traces have $\varrho=0.56$.
+
+CA-DPP runs with $\nu=1$ and with a \emph{correlation rule}. If the error indicators have lag-$k$ correlation $\kappa^k$, $n$ frames carry roughly the evidence of $n(1-\kappa)/(1+\kappa)$ independent ones, which suggests $\nu=(1-\kappa)/(1+\kappa)$.
+
+\begin{table}[t]
+\caption{Synthetic model with correlated errors: change of the AoII obtained by CA-DPP relative to the AoII-threshold policy (mean of six paired runs, negative favors CA-DPP).}\label{t:corr}
+\centering\footnotesize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{$\bar E=0.5$\,mJ/slot} & \multicolumn{2}{c}{$\bar E=2$\,mJ/slot}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+$\varrho$ & rule $\nu$ & rule & $\nu=1$ & rule & $\nu=1$\\
+\midrule
+$0.082$ & $1.00$ & $-23\%$ & $-23\%$ & $-23\%$ & $-23\%$\\
+$0.3$ & $0.62$ & $-21\%$ & $-21\%$ & $-7\%$ & $-6\%$\\
+$0.56$ & $0.32$ & $-20\%$ & $-17\%$ & $-4\%$ & $-1\%$\\
+$0.8$ & $0.12$ & $-34\%$ & $-13\%$ & $-10\%$ & $-1\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+With independent errors, CA-DPP lowers the AoII by about $23\%$ at both budgets (Table~\ref{t:corr}). As errors become more persistent, the advantage at $2$\,mJ/slot shrinks, because a belief that counts each frame separately reads a run of wrong labels as strong evidence. The rule recovers part of the loss. This suggests that correlated errors explain why CA-DPP and the threshold policy perform alike on the real traces at larger budgets.
+
+\section{Robustness Checks}\label{s:rob}
+\emph{Choice of $\nu$.} The paper selects $\nu$ on the tuning folds. Table~\ref{t:nu} repeats the evaluation with $\nu$ from the correlation rule, estimated on the same folds. The rule gives a lower AoII from $0.5$\,mJ/slot on and beats the threshold policy significantly at $5$ and $10$\,mJ/slot. At $0.25$\,mJ/slot and with the weakest model it does worse than tuning. No single choice is best everywhere. The paper reports the tuned version, which follows the same protocol as every other policy.
+
+\begin{table}[t]
+\caption{Average AoII with tuned $\nu$ (paper) and with the correlation rule, and change of the rule version relative to the AoII-threshold policy with its $p$-value on the fold means. Last two rows: $\bar E=0.5$\,mJ/slot.}\label{t:nu}
+\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{CA-DPP} & AoII & \multicolumn{2}{c}{rule vs.\ thr.}\\
+\cmidrule(lr){2-3}\cmidrule(l){5-6}
+Setting & tuned & rule & thr. & \% & $p$\\
+\midrule
+$\bar E=0.25$\,mJ & $0.645$ & $0.867$ & $0.925$ & $+4$ & $0.708$ \\
+$\bar E=0.5$\,mJ & $0.526$ & $0.479$ & $0.564$ & $-16$ & $0.190$ \\
+$\bar E=1$\,mJ & $0.418$ & $0.356$ & $0.363$ & $-1$ & $0.274$ \\
+$\bar E=2$\,mJ & $0.390$ & $0.337$ & $0.352$ & $-3$ & $0.082$ \\
+$\bar E=5$\,mJ & $0.360$ & $0.309$ & $0.352$ & $-11$ & $0.039$ \\
+$\bar E=10$\,mJ & $0.341$ & $0.291$ & $0.352$ & $-15$ & $0.031$ \\
+acc.\ $83.9\%$ & $0.581$ & $0.570$ & $0.809$ & $-29$ & $0.013$ \\
+acc.\ $81.8\%$ & $0.643$ & $0.775$ & $1.312$ & $-38$ & $0.021$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Exact energy.} The paper computes the transmission energy from the mean rate at the mean SNR. We repeated the budget and accuracy sweeps, with $\nu$ from the rule, using the exact average over the fading. The AoII of CA-DPP changes by at most $5\%$, and its change relative to the threshold policy moves by at most $6$ percentage points.
+
+\emph{A belief-threshold baseline.} We also tested a policy that sends the label whenever the belief $\mu_t$ exceeds a threshold. It uses the belief of CA-DPP with $\nu=0.25$, never uploads, and has its threshold tuned per budget. At $0.25$, $0.5$, $1$, $2$, $5$ and $10$\,mJ/slot its AoII is $0.75$, $0.47$, $0.37$, $0.37$, $0.37$ and $0.37$, against $0.65$, $0.53$, $0.42$, $0.39$, $0.36$ and $0.34$ for CA-DPP. None of these differences is significant ($p\ge0.45$). Most of the gain therefore comes from the belief. The controller adds the energy guarantee of Section~\ref{s:budget} and decisions that adapt to the link in every slot, while the belief threshold meets a budget only through tuning and stops spending near $0.65$\,mJ/slot.
+\end{document}
