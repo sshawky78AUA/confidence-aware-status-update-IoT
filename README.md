@@ -17,6 +17,8 @@ Paper sources and simulation code by Sameh Hosny and John Tadrous.
 | `journal.tex` | Journal master draft (IEEE Internet of Things Journal, double column) |
 | `conference.tex` | Conference version (IEEEtran conference, 7 pages), cut from the journal |
 
+The current conference version is `paper/V4/conference.tex`. Its intervals and tests use the five fold means, because runs on the same fold share chips; `python3 simulation/fold_tests.py` reproduces them.
+
 Compile either with `pdflatex` + `bibtex` (in Overleaf, pick it as the main document).
 The simulation code and figure sources live only here on GitHub, not in Overleaf, since the papers only need the figure PDFs.
 
